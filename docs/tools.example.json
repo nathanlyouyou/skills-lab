@@ -1,0 +1,14 @@
+{
+  "tools": [
+    {
+      "id": "convert_pdf_to_images",
+      "name": "PDF 转图片",
+      "description": "将 PDF 每一页转换为 PNG 图片，保存到指定输出目录。依赖 pdf2image 与 poppler。",
+      "script": "scripts/convert_pdf_to_images.py",
+      "args": ["{uploaded_file}", "{output_dir}"],
+      "intentKeywords": ["转换成图片", "转成图片", "转为图片", "convert to images", "pdf to image"],
+      "timeout": 120000,
+      "inputFileTypes": ["application/pdf"]
+    }
+  ]
+}

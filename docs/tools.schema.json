@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Skill tools.json",
+  "description": "技能目录下的可执行工具声明，文件名固定为 tools.json",
+  "type": "object",
+  "required": ["tools"],
+  "properties": {
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description", "script", "args"],
+        "properties": {
+          "id": { "type": "string", "description": "工具唯一标识" },
+          "name": { "type": "string", "description": "展示名称" },
+          "description": { "type": "string", "description": "工具说明" },
+          "script": { "type": "string", "description": "相对技能根目录的脚本路径，如 scripts/convert_pdf_to_images.py" },
+          "args": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "参数列表，支持占位符 {uploaded_file} {output_dir} {session_id}"
+          },
+          "intentKeywords": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "用于意图匹配的关键词"
+          },
+          "timeout": { "type": "number", "description": "超时毫秒数，默认 60000" },
+          "inputFileTypes": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "接受的 MIME 类型，如 application/pdf"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "llm": {
+    "provider": "openai-compatible",
+    "apiKey": "YOUR_API_KEY",
+    "baseUrl": "https://api.openai.com/v1",
+    "defaultModel": "gpt-4.1-mini"
+  },
+  "safety": {
+    "allowShellTools": false,
+    "allowLocalScripts": false
+  }
+}

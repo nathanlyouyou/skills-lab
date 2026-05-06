@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Skills Lab - 原型</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ===== THEMES ===== */
+  :root, [data-theme="dark"] {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --blue: #388bfd;
+    --blue-dim: #1f3a5f;
+    --green: #3fb950;
+    --green-dim: #1a3a2a;
+    --orange: #d29922;
+    --orange-dim: #3d2e0d;
+    --purple: #a371f7;
+    --purple-dim: #2d1f5e;
+    --red: #f85149;
+    --red-dim: #3d1a1a;
+    --radius: 8px;
+  }
+
+  [data-theme="light"] {
+    --bg: #f6f8fa;
+    --surface: #ffffff;
+    --surface2: #f0f2f5;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --text-muted: #656d76;
+    --blue: #0969da;
+    --blue-dim: #dbeafe;
+    --green: #1a7f37;
+    --green-dim: #dcfce7;
+    --orange: #9a6700;
+    --orange-dim: #fef9c3;
+    --purple: #7c3aed;
+    --purple-dim: #ede9fe;
+    --red: #cf222e;
+    --red-dim: #fee2e2;
+    --radius: 8px;
+  }
+
+  [data-theme="purple"] {
+    --bg: #13111a;
+    --surface: #1c1828;
+    --surface2: #261f38;
+    --border: #3b3258;
+    --text: #ede8ff;
+    --text-muted: #9b8fc4;
+    --blue: #a78bfa;
+    --blue-dim: #2d1f5e;
+    --green: #34d399;
+    --green-dim: #0d2e24;
+    --orange: #fb923c;
+    --orange-dim: #3d1c05;
+    --purple: #c084fc;
+    --purple-dim: #3b1f5e;
+    --red: #f87171;
+    --red-dim: #3d1a1a;
+    --radius: 8px;
+  }
+
+  [data-theme="ocean"] {
+    --bg: #0a1628;
+    --surface: #0f2040;
+    --surface2: #162a54;
+    --border: #1e3a6e;
+    --text: #e2f0ff;
+    --text-muted: #7ea8d4;
+    --blue: #38bdf8;
+    --blue-dim: #0c2a45;
+    --green: #4ade80;
+    --green-dim: #0a2e18;
+    --orange: #fbbf24;
+    --orange-dim: #2d1e04;
+    --purple: #a78bfa;
+    --purple-dim: #1e1245;
+    --red: #fb7185;
+    --red-dim: #2d0a14;
+    --radius: 8px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ===== NAVBAR ===== */
+  .navbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .navbar-brand {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .navbar-brand .dot { color: var(--blue); font-size: 20px; }
+  .navbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  /* 主题切换器 */
+  .theme-switcher {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 4px;
+  }
+  .theme-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: border-color .15s, transform .1s;
+    position: relative;
+  }
+  .theme-btn:hover { transform: scale(1.15); }
+  .theme-btn.active { border-color: var(--text); }
+  .theme-btn[data-t="dark"]   { background: linear-gradient(135deg,#161b22 50%,#388bfd 50%); }
+  .theme-btn[data-t="light"]  { background: linear-gradient(135deg,#f6f8fa 50%,#0969da 50%); }
+  .theme-btn[data-t="purple"] { background: linear-gradient(135deg,#1c1828 50%,#a78bfa 50%); }
+  .theme-btn[data-t="ocean"]  { background: linear-gradient(135deg,#0a1628 50%,#38bdf8 50%); }
+
+  .theme-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+  .search-wrap {
+    flex: 1;
+    max-width: 360px;
+  }
+  .search-wrap input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    padding: 6px 12px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .search-wrap input:focus { border-color: var(--blue); }
+  .search-wrap input::placeholder { color: var(--text-muted); }
+  .tag-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* ===== PAGE CONTAINERS ===== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== LIST PAGE ===== */
+  .list-page { padding: 24px; }
+  .page-header { margin-bottom: 20px; }
+  .page-header h1 { font-size: 20px; font-weight: 600; }
+  .page-header p { color: var(--text-muted); margin-top: 4px; font-size: 13px; }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .skill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .skill-card:hover {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px var(--blue-dim);
+  }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .card-name { font-size: 15px; font-weight: 600; color: var(--text); font-family: 'SF Mono', 'Fira Code', monospace; }
+  .card-title { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+  .card-desc { color: var(--text-muted); font-size: 13px; flex: 1; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .meta-row { display: flex; align-items: center; gap: 8px; }
+  .card-link {
+    color: var(--blue);
+    font-size: 12px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .card-link:hover { text-decoration: underline; }
+
+  /* ===== STATUS ===== */
+  .status { display: flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .status.available .status-dot { background: var(--green); box-shadow: 0 0 5px var(--green); }
+  .status.unavailable .status-dot { background: var(--red); }
+  .status.available { color: var(--green); }
+  .status.unavailable { color: var(--red); }
+
+  /* ===== BADGES ===== */
+  .badge {
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  /* tag colors are generated dynamically via JS tagBadge() with inline styles */
+
+  .source-badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+  .source-builtin { background: #2d1f5e; color: var(--purple); }
+  .source-extra   { background: #0d2a2a; color: #39d353; }
+  .source-workspace { background: #3d2e0d; color: var(--orange); }
+
+  /* unavailable reason */
+  .unavail-reason {
+    background: var(--red-dim);
+    border: 1px solid #5a1e1e;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: #ff9090;
+  }
+
+  /* filter tags in navbar */
+  .filter-tag {
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .filter-tag:hover, .filter-tag.active {
+    background: var(--blue-dim);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+
+  /* ===== DETAIL PAGE ===== */
+  .detail-page { height: calc(100vh - 56px); display: none; flex-direction: column; }
+  .detail-page.active { display: flex; }
+
+  .detail-topbar {
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .back-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13px;
+    transition: all .15s;
+  }
+  .back-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .detail-title { font-size: 16px; font-weight: 700; font-family: monospace; }
+  .detail-columns {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Left doc panel */
+  .doc-panel {
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .doc-section { }
+  .doc-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .doc-body { color: #cdd9e5; font-size: 13px; line-height: 1.7; }
+  .doc-body h1 { font-size: 16px; margin-bottom: 10px; color: var(--text); }
+  .doc-body h2 { font-size: 14px; margin: 12px 0 6px; color: var(--text); }
+  .doc-body p { margin-bottom: 8px; }
+  .doc-body ul { padding-left: 18px; margin-bottom: 8px; }
+  .doc-body li { margin-bottom: 4px; }
+  .doc-body code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 12px; }
+
+  .req-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 0; }
+  .req-key { font-family: monospace; font-size: 12px; background: var(--surface2); padding: 2px 8px; border-radius: 4px; }
+  .req-ok { color: var(--green); font-size: 11px; }
+  .req-missing { color: var(--red); font-size: 11px; }
+
+  .example-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .example-desc { color: var(--text-muted); font-size: 12px; margin-bottom: 6px; }
+  .example-input { font-size: 13px; color: var(--text); margin-bottom: 8px; }
+  .try-btn {
+    background: var(--blue-dim);
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .try-btn:hover { background: var(--blue); color: white; }
+
+  /* Right panel */
+  .right-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Chat */
+  .chat-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--border);
+    min-height: 0;
+  }
+  .panel-header {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    background: var(--surface);
+  }
+  .panel-header .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .panel-header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+  /* 模型选择器 */
+  .model-selector-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px 3px 8px;
+    cursor: pointer;
+    transition: border-color .15s;
+    position: relative;
+  }
+  .model-selector-wrap:hover { border-color: var(--blue); }
+  .model-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--purple); flex-shrink: 0; }
+  .model-name { font-size: 11px; font-weight: 500; color: var(--text); text-transform: none; letter-spacing: 0; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+  .model-caret { color: var(--text-muted); font-size: 9px; }
+
+  /* 模型下拉菜单 */
+  .model-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    min-width: 260px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    z-index: 200;
+    overflow: hidden;
+  }
+  .model-dropdown.open { display: block; }
+  .model-group-label {
+    padding: 8px 12px 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    border-top: 1px solid var(--border);
+  }
+  .model-group-label:first-child { border-top: none; }
+  .model-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background .1s;
+  }
+  .model-option:hover { background: var(--surface2); }
+  .model-option.active { background: var(--blue-dim); }
+  .model-option-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .model-option-info { flex: 1; min-width: 0; }
+  .model-option-name { font-size: 12px; font-weight: 500; color: var(--text); font-family: monospace; }
+  .model-option-desc { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .model-option-badge { font-size: 10px; padding: 1px 6px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; }
+  .badge-free { background: var(--green-dim); color: var(--green); }
+  .badge-fast { background: var(--blue-dim); color: var(--blue); }
+  .badge-pro { background: var(--purple-dim); color: var(--purple); }
+  .badge-check { color: var(--green); font-size: 13px; }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .msg { display: flex; gap: 10px; max-width: 85%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg.assistant { align-self: flex-start; }
+  .msg-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .msg.user .msg-avatar { background: var(--blue); color: white; }
+  .msg.assistant .msg-avatar { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+  .msg-bubble {
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .msg.user .msg-bubble { background: var(--blue); color: white; border-radius: 12px 2px 12px 12px; }
+  .msg.assistant .msg-bubble { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 2px 12px 12px 12px; }
+  .cursor { display: inline-block; width: 2px; height: 14px; background: var(--green); animation: blink 1s step-end infinite; vertical-align: text-bottom; margin-left: 2px; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .chat-input-area {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  /* 已附加文件预览条 */
+  .attached-files {
+    display: none;
+    padding: 8px 12px 0;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .attached-files.has-files { display: flex; }
+  .file-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px 3px 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    max-width: 220px;
+  }
+  .file-chip .file-icon { font-size: 13px; flex-shrink: 0; }
+  .file-chip .file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+  }
+  .file-chip .file-size { color: var(--text-muted); flex-shrink: 0; }
+  .file-chip .remove-file {
+    margin-left: 2px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: color .15s;
+  }
+  .file-chip .remove-file:hover { color: var(--red); }
+
+  .chat-input-row {
+    padding: 10px 12px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  /* 隐藏的 file input */
+  #fileInput { display: none; }
+
+  .upload-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all .15s;
+    flex-shrink: 0;
+  }
+  .upload-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+
+  .chat-input-row textarea {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    padding: 8px 12px;
+    font-size: 13px;
+    resize: none;
+    outline: none;
+    height: 36px;
+    line-height: 1.5;
+    font-family: inherit;
+    transition: border-color .15s;
+  }
+  .chat-input-row textarea:focus { border-color: var(--blue); }
+  .chat-input-row textarea::placeholder { color: var(--text-muted); }
+  .send-btn {
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    padding: 0 16px;
+    height: 36px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity .15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { opacity: .85; }
+
+  /* Log panel */
+  .log-panel {
+    height: 220px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .log-entries {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .log-entry {
+    background: var(--surface2);
+    border-left: 3px solid;
+    border-radius: 0 6px 6px 0;
+    padding: 6px 10px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    display: grid;
+    grid-template-columns: 70px 40px 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+  .log-entry.llm { border-color: var(--blue); }
+  .log-entry.tool { border-color: var(--orange); }
+  .log-entry.error { border-color: var(--red); }
+  .log-time { color: #6e7681; }
+  .log-type { font-weight: 700; }
+  .log-entry.llm .log-type { color: var(--blue); }
+  .log-entry.tool .log-type { color: var(--orange); }
+  .log-entry.error .log-type { color: var(--red); }
+  .log-msg { color: var(--text-muted); }
+  .log-msg strong { color: var(--text); font-weight: 500; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+  /* empty state */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; opacity: .4; }
+  .empty-state p { font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <div class="navbar-brand"><span class="dot">⬡</span> Skills Lab</div>
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="搜索技能名称或描述..." oninput="filterSkills()" />
+  </div>
+  <div class="tag-filters" id="tagFilters"></div>
+  <div class="navbar-right">
+    <span class="theme-label">风格</span>
+    <div class="theme-switcher">
+      <button class="theme-btn active" data-t="dark"   title="暗色（GitHub Dark）" onclick="setTheme('dark')"></button>
+      <button class="theme-btn"        data-t="light"  title="亮色（GitHub Light）" onclick="setTheme('light')"></button>
+      <button class="theme-btn"        data-t="purple" title="紫罗兰"               onclick="setTheme('purple')"></button>
+      <button class="theme-btn"        data-t="ocean"  title="深海蓝"               onclick="setTheme('ocean')"></button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== PAGE 1: LIST ===== -->
+<div class="page list-page active" id="listPage">
+  <div class="list-page">
+    <div class="page-header">
+      <h1>Skills 技能列表</h1>
+      <p>已加载 <span id="skillCount">0</span> 个技能，点击卡片进入详情页测试</p>
+    </div>
+    <div class="skills-grid" id="skillsGrid"></div>
+  </div>
+</div>
+
+<!-- ===== PAGE 2: DETAIL ===== -->
+<div class="page detail-page" id="detailPage">
+  <div class="detail-topbar">
+    <button class="back-btn" onclick="showList()">← 返回列表</button>
+    <span class="detail-title" id="detailName"></span>
+    <div class="tags" id="detailTags"></div>
+    <div id="detailStatus"></div>
+  </div>
+  <div class="detail-columns">
+    <!-- Left: Doc -->
+    <div class="doc-panel">
+      <div class="doc-section">
+        <div class="doc-section-title">技能文档</div>
+        <div class="doc-body" id="docBody"></div>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">需求环境</div>
+        <div id="reqList"></div>
+      </div>
+      <div class="doc-section" id="examplesSection">
+        <div class="doc-section-title">使用示例</div>
+        <div id="examplesList"></div>
+      </div>
+    </div>
+    <!-- Right: Chat + Log -->
+    <div class="right-panel">
+      <div class="chat-panel">
+        <div class="panel-header">
+          <span class="dot"></span> 对话测试
+          <div class="panel-header-right">
+            <!-- 模型选择器 -->
+            <div class="model-selector-wrap" onclick="toggleModelDropdown(event)" id="modelSelectorWrap">
+              <span class="model-dot"></span>
+              <span class="model-name" id="modelNameDisplay">gemini-2.0-flash-001</span>
+              <span class="model-caret">▾</span>
+              <div class="model-dropdown" id="modelDropdown">
+                <div class="model-group-label">Gemini</div>
+                <div class="model-option active" onclick="selectModel('gemini-2.0-flash-001', event)">
+                  <span class="model-option-dot" style="background:#34a853"></span>
+                  <div class="model-option-info">
+                    <div class="model-option-name">gemini-2.0-flash-001</div>
+                    <div class="model-option-desc">速度快，免费额度高，推荐日常使用</div>
+                  </div>
+                  <span class="model-option-badge badge-free">免费</span>
+                </div>
+                <div class="model-option" onclick="selectModel('gemini-2.5-flash-preview-04-17', event)">
+                  <span class="model-option-dot" style="background:#34a853"></span>
+                  <div class="model-option-info">
+                    <div class="model-option-name">gemini-2.5-flash-preview</div>
+                    <div class="model-option-desc">最新 Flash，能力更强，支持长上下文</div>
+                  </div>
+                  <span class="model-option-badge badge-fast">新版</span>
+                </div>
+                <div class="model-option" onclick="selectModel('gemini-2.5-pro-preview-03-25', event)">
+                  <span class="model-option-dot" style="background:#34a853"></span>
+                  <div class="model-option-info">
+                    <div class="model-option-name">gemini-2.5-pro-preview</div>
+                    <div class="model-option-desc">最强推理，适合复杂分析任务</div>
+                  </div>
+                  <span class="model-option-badge badge-pro">Pro</span>
+                </div>
+                <div class="model-group-label">OpenAI</div>
+                <div class="model-option" onclick="selectModel('gpt-4.1-mini', event)">
+                  <span class="model-option-dot" style="background:#10a37f"></span>
+                  <div class="model-option-info">
+                    <div class="model-option-name">gpt-4.1-mini</div>
+                    <div class="model-option-desc">轻量快速，适合简单对话任务</div>
+                  </div>
+                  <span class="model-option-badge badge-fast">快速</span>
+                </div>
+                <div class="model-option" onclick="selectModel('gpt-4.1', event)">
+                  <span class="model-option-dot" style="background:#10a37f"></span>
+                  <div class="model-option-info">
+                    <div class="model-option-name">gpt-4.1</div>
+                    <div class="model-option-desc">综合能力强，代码分析推荐</div>
+                  </div>
+                  <span class="model-option-badge badge-pro">Pro</span>
+                </div>
+                <div class="model-group-label">DeepSeek</div>
+                <div class="model-option" onclick="selectModel('deepseek-chat', event)">
+                  <span class="model-option-dot" style="background:#4d6bfe"></span>
+                  <div class="model-option-info">
+                    <div class="model-option-name">deepseek-chat</div>
+                    <div class="model-option-desc">性价比高，中文理解优秀</div>
+                  </div>
+                  <span class="model-option-badge badge-free">低价</span>
+                </div>
+                <div class="model-option" onclick="selectModel('deepseek-reasoner', event)">
+                  <span class="model-option-dot" style="background:#4d6bfe"></span>
+                  <div class="model-option-info">
+                    <div class="model-option-name">deepseek-reasoner</div>
+                    <div class="model-option-desc">链式推理，适合逻辑分析</div>
+                  </div>
+                  <span class="model-option-badge badge-pro">推理</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="empty-state">
+            <div class="icon">💬</div>
+            <p>输入问题开始测试这个技能</p>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <!-- 已附加文件预览条 -->
+          <div class="attached-files" id="attachedFiles"></div>
+          <!-- 输入行 -->
+          <div class="chat-input-row">
+            <input type="file" id="fileInput" multiple accept=".pdf,.txt,.md,.js,.ts,.py,.json,.csv,.html,.css" onchange="handleFileSelect(event)" />
+            <button class="upload-btn" onclick="document.getElementById('fileInput').click()" title="上传文件">📎</button>
+            <textarea id="chatInput" placeholder="输入你的问题，按 Enter 发送..." onkeydown="handleKey(event)"></textarea>
+            <button class="send-btn" onclick="sendMessage()">发送</button>
+          </div>
+        </div>
+      </div>
+      <div class="log-panel">
+        <div class="panel-header">调用日志</div>
+        <div class="log-entries" id="logEntries">
+          <div class="empty-state" style="padding:20px">
+            <p>暂无日志，发送消息后将在此显示调用记录</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Mock data =====
+const SKILLS = [
+  {
+    name: "hello-world",
+    title: "Hello World 示例技能",
+    description: "最简单的示例技能，演示 SKILL.md 结构和交互方式，会根据用户输入返回友好说明。",
+    tags: ["demo", "tutorial", "llm-only"],
+    source: "builtin",
+    available: true,
+    unavailableReasons: [],
+    examples: [
+      { description: "向新用户介绍本工程的用途", input: "请用简单的话解释一下这个 skills-lab 是干嘛用的？" }
+    ],
+    doc: `<h1>Hello World 示例技能</h1>
+<p>这个技能的目的：</p>
+<ul>
+  <li>演示一个最小化的 Skill 目录结构：<code>builtin-skills/hello-world/SKILL.md</code></li>
+  <li>展示如何在 YAML frontmatter 中描述技能元数据</li>
+  <li>在运行时，把这里的文档作为系统提示词的一部分</li>
+</ul>
+<h2>使用建议</h2>
+<ul>
+  <li>适合用来验证 LLM Client 是否工作正常</li>
+  <li>适合查看 Session 日志结构（logs 目录下的 JSON 文件）</li>
+</ul>`
+  },
+  {
+    name: "code-explainer",
+    title: "代码讲解示例",
+    description: "输入一段代码，本技能会用通俗语言解释代码在做什么，并给出潜在注意事项或改进建议。",
+    tags: ["code", "analysis", "tutorial"],
+    source: "builtin",
+    available: true,
+    unavailableReasons: [],
+    examples: [
+      { description: "解释一段 JavaScript 函数的作用", input: "请帮我解释下面这段 JS 代码在做什么，并指出有没有潜在问题：\n\nfunction sum(arr) {\n  let total = 0;\n  for (let i = 0; i < arr.length; i++) {\n    total += arr[i];\n  }\n  return total;\n}" }
+    ],
+    doc: `<h1>代码讲解示例技能</h1>
+<p>该技能的作用：</p>
+<ul>
+  <li>接受一段用户提供的源码（任意语言）</li>
+  <li>用尽量通俗、面向"刚入门"的语气解释代码做了什么</li>
+  <li>补充：复杂度、潜在 bug、可读性问题、简单的重构建议等</li>
+</ul>
+<h2>当用户提问时，你应该</h2>
+<ul>
+  <li>先用一两句话概括这段代码的整体目的</li>
+  <li>分段解释关键逻辑（循环、条件、数据结构等）</li>
+  <li>用列表形式列出"注意事项/建议改进点"（如果有）</li>
+</ul>`
+  },
+  {
+    name: "http-weather",
+    title: "HTTP 天气查询示例",
+    description: "使用 HTTP Tool 调用公开天气 API（示例），演示如何在技能中声明对 HTTP 能力和环境变量的依赖。",
+    tags: ["http", "demo", "api"],
+    source: "builtin",
+    available: false,
+    unavailableReasons: ["缺少环境变量: WEATHER_API_KEY"],
+    requirements: { env: ["WEATHER_API_KEY"] },
+    examples: [
+      { description: "查询某个城市的今天天气", input: "帮我查一下上海今天的天气，大概说一下穿衣建议。" }
+    ],
+    doc: `<h1>HTTP 天气查询示例技能</h1>
+<p>该技能的目标：</p>
+<ul>
+  <li>演示如何声明需要的环境变量 <code>WEATHER_API_KEY</code></li>
+  <li>通过 HTTP Tool 调用第三方天气 API</li>
+  <li>使用 LLM 对原始 API 返回进行"翻译"为自然语言说明</li>
+</ul>
+<h2>注意事项</h2>
+<ul>
+  <li>如果缺少 <code>WEATHER_API_KEY</code>，技能会被标记为"不可用"</li>
+  <li>这是一个示例技能，你可以按需替换实际使用的天气 API</li>
+</ul>`
+  },
+  {
+    name: "pdf",
+    title: "PDF 操作",
+    description: "读取、提取和处理 PDF 文件内容，支持文本提取、摘要等操作。",
+    tags: ["http", "analysis"],
+    source: "extra",
+    available: true,
+    unavailableReasons: [],
+    examples: [],
+    doc: `<h1>PDF 操作技能</h1><p>从 OpenClaw 技能仓库加载的技能，用于处理 PDF 文件。</p>`
+  },
+  {
+    name: "github",
+    title: "GitHub 仓库管理",
+    description: "管理 GitHub Issues、Pull Requests 和 CI 运行，使用 gh CLI 工具进行操作。",
+    tags: ["shell", "http"],
+    source: "extra",
+    available: true,
+    unavailableReasons: [],
+    examples: [
+      { description: "列出最近的 Issues", input: "帮我列出这个仓库最近 5 个 open 的 issue，并简单总结一下。" }
+    ],
+    doc: `<h1>GitHub 仓库管理技能</h1><p>使用 <code>gh</code> CLI 管理 GitHub 仓库。</p>`
+  }
+];
+
+let activeSkill = null;
+let chatHistory = [];
+let streaming = false;
+let activeTag = null;
+let attachedFiles = [];
+let selectedModel = 'gemini-2.0-flash-001';
+
+// ===== Tag Coloring =====
+const KNOWN_TAGS = {
+  demo:       { bg: '#1f3a5f', color: '#388bfd' },
+  tutorial:   { bg: '#1f3a5f', color: '#79c0ff' },
+  'llm-only': { bg: '#1f3a5f', color: '#79c0ff' },
+  code:       { bg: '#1a3a2a', color: '#3fb950' },
+  analysis:   { bg: '#2d1f5e', color: '#a371f7' },
+  http:       { bg: '#3d2e0d', color: '#d29922' },
+  api:        { bg: '#3d2e0d', color: '#d29922' },
+  shell:      { bg: '#2d1a3d', color: '#e0a9ff' },
+};
+const TAG_PALETTE = [
+  { bg: '#1f3a5f', color: '#79c0ff' },
+  { bg: '#1a3a2a', color: '#56d364' },
+  { bg: '#2d1f5e', color: '#bc8cff' },
+  { bg: '#3d2e0d', color: '#e3b341' },
+  { bg: '#2d1a3d', color: '#e0a9ff' },
+  { bg: '#0d2a2a', color: '#39d353' },
+];
+function hashTagColor(s) {
+  let h = 0;
+  for (const c of s) h = ((h << 5) - h + c.charCodeAt(0)) | 0;
+  return TAG_PALETTE[Math.abs(h) % TAG_PALETTE.length];
+}
+function tagBadge(t) {
+  const style = KNOWN_TAGS[t] ?? hashTagColor(t);
+  return `<span class="badge" style="background:${style.bg};color:${style.color}">${t}</span>`;
+}
+
+// ===== Init =====
+function init() {
+  renderTagFilters();
+  renderSkills(SKILLS);
+  document.getElementById('skillCount').textContent = SKILLS.length;
+}
+
+function renderTagFilters() {
+  const all = [...new Set(SKILLS.flatMap(s => s.tags))].sort();
+  const el = document.getElementById('tagFilters');
+  el.innerHTML = all.map(t =>
+    `<button class="filter-tag badge badge-${t}" onclick="toggleTag('${t}')" id="tag-${t}">${t}</button>`
+  ).join('');
+}
+
+function toggleTag(tag) {
+  activeTag = activeTag === tag ? null : tag;
+  document.querySelectorAll('.filter-tag').forEach(el => el.classList.remove('active'));
+  if (activeTag) document.getElementById('tag-' + activeTag)?.classList.add('active');
+  filterSkills();
+}
+
+function filterSkills() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = SKILLS.filter(s => {
+    const matchQ = !q || s.name.includes(q) || s.title.includes(q) || s.description.includes(q);
+    const matchTag = !activeTag || s.tags.includes(activeTag);
+    return matchQ && matchTag;
+  });
+  renderSkills(filtered);
+}
+
+function renderSkills(skills) {
+  const grid = document.getElementById('skillsGrid');
+  if (!skills.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">🔍</div><p>没有找到匹配的技能</p></div>`;
+    return;
+  }
+  grid.innerHTML = skills.map(s => `
+    <div class="skill-card" onclick="showDetail('${s.name}')">
+      <div class="card-top">
+        <div>
+          <div class="card-name">${s.name}</div>
+          <div class="card-title">${s.title}</div>
+        </div>
+        <div class="status ${s.available ? 'available' : 'unavailable'}">
+          <span class="status-dot"></span>${s.available ? '可用' : '不可用'}
+        </div>
+      </div>
+      <div class="card-desc">${s.description}</div>
+      ${!s.available && s.unavailableReasons.length ? `<div class="unavail-reason">⚠ ${s.unavailableReasons.join('；')}</div>` : ''}
+      <div class="card-footer">
+        <div class="tags">${s.tags.map(tagBadge).join('')}</div>
+        <span class="source-badge source-${s.source}">${s.source}</span>
+      </div>
+      <a class="card-link" href="#">查看详情 →</a>
+    </div>
+  `).join('');
+}
+
+// ===== Navigation =====
+function showDetail(name) {
+  activeSkill = SKILLS.find(s => s.name === name);
+  if (!activeSkill) return;
+  chatHistory = [];
+  streaming = false;
+
+  document.getElementById('detailName').textContent = activeSkill.name;
+  document.getElementById('detailTags').innerHTML = activeSkill.tags.map(tagBadge).join('');
+  document.getElementById('detailStatus').innerHTML = `
+    <div class="status ${activeSkill.available ? 'available' : 'unavailable'}">
+      <span class="status-dot"></span>${activeSkill.available ? '可用' : '不可用'}
+    </div>`;
+
+  document.getElementById('docBody').innerHTML = activeSkill.doc || '<p>暂无文档</p>';
+
+  const reqs = activeSkill.requirements || {};
+  const envList = reqs.env || [];
+  document.getElementById('reqList').innerHTML = envList.length
+    ? envList.map(e => `
+        <div class="req-row">
+          <span class="req-key">${e}</span>
+          <span class="${activeSkill.available ? 'req-ok' : 'req-missing'}">${activeSkill.available ? '✓ 已配置' : '✗ 未配置'}</span>
+        </div>`).join('')
+    : '<span style="color:var(--text-muted);font-size:13px">无需额外环境变量或命令行工具</span>';
+
+  const examples = activeSkill.examples || [];
+  const exSec = document.getElementById('examplesSection');
+  if (examples.length) {
+    exSec.style.display = '';
+    document.getElementById('examplesList').innerHTML = examples.map((ex, i) => `
+      <div class="example-item">
+        <div class="example-desc">${ex.description}</div>
+        <div class="example-input">${ex.input.replace(/\n/g, '<br/>')}</div>
+        <button class="try-btn" onclick="tryExample(${i})">试一试 ↗</button>
+      </div>`).join('');
+  } else {
+    exSec.style.display = 'none';
+  }
+
+  document.getElementById('chatMessages').innerHTML = `
+    <div class="empty-state"><div class="icon">💬</div><p>输入问题开始测试这个技能</p></div>`;
+  document.getElementById('logEntries').innerHTML = `
+    <div class="empty-state" style="padding:20px"><p>暂无日志，发送消息后将在此显示调用记录</p></div>`;
+
+  // 清空附件
+  attachedFiles = [];
+  renderAttachedFiles();
+
+  document.getElementById('listPage').className = 'page';
+  document.getElementById('detailPage').className = 'page detail-page active';
+}
+
+function showList() {
+  document.getElementById('detailPage').className = 'page detail-page';
+  document.getElementById('listPage').className = 'page list-page active';
+}
+
+// ===== Theme Switcher =====
+const THEMES = {
+  dark: {
+    '--bg':         '#0d1117',
+    '--surface':    '#161b22',
+    '--surface2':   '#21262d',
+    '--border':     '#30363d',
+    '--text':       '#e6edf3',
+    '--text-muted': '#8b949e',
+    '--blue':       '#388bfd',
+    '--blue-dim':   '#1f3a5f',
+    '--green':      '#3fb950',
+    '--green-dim':  '#1a3a2a',
+    '--orange':     '#d29922',
+    '--orange-dim': '#3d2e0d',
+    '--purple':     '#a371f7',
+    '--purple-dim': '#2d1f5e',
+    '--red':        '#f85149',
+    '--red-dim':    '#3d1a1a',
+  },
+  light: {
+    '--bg':         '#f6f8fa',
+    '--surface':    '#ffffff',
+    '--surface2':   '#f0f2f5',
+    '--border':     '#d0d7de',
+    '--text':       '#1f2328',
+    '--text-muted': '#656d76',
+    '--blue':       '#0969da',
+    '--blue-dim':   '#dbeafe',
+    '--green':      '#1a7f37',
+    '--green-dim':  '#dcfce7',
+    '--orange':     '#9a6700',
+    '--orange-dim': '#fef9c3',
+    '--purple':     '#7c3aed',
+    '--purple-dim': '#ede9fe',
+    '--red':        '#cf222e',
+    '--red-dim':    '#fee2e2',
+  },
+  purple: {
+    '--bg':         '#13111a',
+    '--surface':    '#1c1828',
+    '--surface2':   '#261f38',
+    '--border':     '#3b3258',
+    '--text':       '#ede8ff',
+    '--text-muted': '#9b8fc4',
+    '--blue':       '#a78bfa',
+    '--blue-dim':   '#2d1f5e',
+    '--green':      '#34d399',
+    '--green-dim':  '#0d2e24',
+    '--orange':     '#fb923c',
+    '--orange-dim': '#3d1c05',
+    '--purple':     '#c084fc',
+    '--purple-dim': '#3b1f5e',
+    '--red':        '#f87171',
+    '--red-dim':    '#3d1a1a',
+  },
+  ocean: {
+    '--bg':         '#0a1628',
+    '--surface':    '#0f2040',
+    '--surface2':   '#162a54',
+    '--border':     '#1e3a6e',
+    '--text':       '#e2f0ff',
+    '--text-muted': '#7ea8d4',
+    '--blue':       '#38bdf8',
+    '--blue-dim':   '#0c2a45',
+    '--green':      '#4ade80',
+    '--green-dim':  '#0a2e18',
+    '--orange':     '#fbbf24',
+    '--orange-dim': '#2d1e04',
+    '--purple':     '#a78bfa',
+    '--purple-dim': '#1e1245',
+    '--red':        '#fb7185',
+    '--red-dim':    '#2d0a14',
+  },
+};
+
+function setTheme(theme) {
+  const vars = THEMES[theme];
+  if (!vars) return;
+  const root = document.documentElement;
+  Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
+  root.setAttribute('data-theme', theme);
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.t === theme);
+  });
+}
+
+// ===== Model Selector =====
+function toggleModelDropdown(e) {
+  e.stopPropagation();
+  const dd = document.getElementById('modelDropdown');
+  dd.classList.toggle('open');
+}
+
+function selectModel(model, e) {
+  e.stopPropagation();
+  selectedModel = model;
+
+  // 更新显示名（截短）
+  const shortName = model.replace('gemini-', 'gemini-').replace('-preview-04-17', '-preview').replace('-preview-03-25', '-preview');
+  document.getElementById('modelNameDisplay').textContent = shortName;
+
+  // 更新 active 状态
+  document.querySelectorAll('.model-option').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.getElementById('modelDropdown').classList.remove('open');
+}
+
+// 点击外部关闭下拉
+document.addEventListener('click', () => {
+  document.getElementById('modelDropdown')?.classList.remove('open');
+});
+
+// ===== File Upload =====
+function handleFileSelect(event) {
+  const files = Array.from(event.target.files);
+  files.forEach(file => {
+    if (attachedFiles.find(f => f.name === file.name)) return; // 去重
+    attachedFiles.push({ file, name: file.name, size: file.size, type: file.type });
+  });
+  event.target.value = ''; // 允许重复选同一个文件
+  renderAttachedFiles();
+}
+
+function renderAttachedFiles() {
+  const el = document.getElementById('attachedFiles');
+  if (!attachedFiles.length) {
+    el.className = 'attached-files';
+    el.innerHTML = '';
+    return;
+  }
+  el.className = 'attached-files has-files';
+  el.innerHTML = attachedFiles.map((f, i) => `
+    <div class="file-chip">
+      <span class="file-icon">${getFileIcon(f.name)}</span>
+      <span class="file-name" title="${escHtml(f.name)}">${escHtml(f.name)}</span>
+      <span class="file-size">${formatSize(f.size)}</span>
+      <span class="remove-file" onclick="removeFile(${i})" title="移除">×</span>
+    </div>`).join('');
+}
+
+function removeFile(i) {
+  attachedFiles.splice(i, 1);
+  renderAttachedFiles();
+}
+
+function getFileIcon(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  const map = { pdf: '📄', txt: '📝', md: '📝', js: '🟨', ts: '🔷', py: '🐍', json: '📋', csv: '📊', html: '🌐', css: '🎨' };
+  return map[ext] || '📎';
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + 'B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + 'KB';
+  return (bytes / 1024 / 1024).toFixed(1) + 'MB';
+}
+
+// ===== Chat (simulated) =====
+function tryExample(i) {
+  const ex = activeSkill.examples[i];
+  document.getElementById('chatInput').value = ex.input;
+  sendMessage();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function sendMessage() {
+  if (streaming) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  const messagesEl = document.getElementById('chatMessages');
+  const logEl = document.getElementById('logEntries');
+
+  // Clear empty state
+  messagesEl.querySelectorAll('.empty-state').forEach(e => e.remove());
+  logEl.querySelectorAll('.empty-state').forEach(e => e.remove());
+
+  chatHistory.push({ role: 'user', content: text });
+
+  // User bubble
+  messagesEl.insertAdjacentHTML('beforeend', `
+    <div class="msg user">
+      <div class="msg-avatar">你</div>
+      <div class="msg-bubble">${escHtml(text)}</div>
+    </div>`);
+  scrollMessages();
+
+  // Log: LLM request
+  // 如果有附件，在用户气泡里显示，并记录日志，然后清空
+  const hasFiles = attachedFiles.length > 0;
+  const fileNames = attachedFiles.map(f => f.name);
+
+  if (hasFiles) {
+    // 在用户消息上方插入文件气泡
+    const filesHtml = fileNames.map(n =>
+      `<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.12);padding:2px 8px;border-radius:12px;font-size:11px;margin:2px;">${getFileIcon(n)} ${escHtml(n)}</span>`
+    ).join('');
+    messagesEl.insertAdjacentHTML('beforeend', `
+      <div class="msg user">
+        <div class="msg-avatar">你</div>
+        <div class="msg-bubble" style="background:#1f3a5f;border:1px solid var(--blue);">
+          <div style="font-size:11px;opacity:.7;margin-bottom:4px;">📎 附件</div>
+          <div>${filesHtml}</div>
+        </div>
+      </div>`);
+  }
+
+  const now = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+
+  // 附件日志
+  if (hasFiles) {
+    fileNames.forEach(n => {
+      logEl.insertAdjacentHTML('beforeend', `
+        <div class="log-entry tool">
+          <span class="log-time">${now}</span>
+          <span class="log-type">FILE</span>
+          <span class="log-msg">上传文件 <strong>${escHtml(n)}</strong> → 注入对话上下文</span>
+        </div>`);
+    });
+    // 清空附件
+    attachedFiles = [];
+    renderAttachedFiles();
+  }
+
+  logEl.insertAdjacentHTML('beforeend', `
+    <div class="log-entry llm">
+      <span class="log-time">${now}</span>
+      <span class="log-type">LLM</span>
+      <span class="log-msg">POST /api/skills/<strong>${activeSkill.name}</strong>/chat · model: <strong>${selectedModel}</strong>${hasFiles ? ' · <strong>含附件上下文</strong>' : ''}</span>
+    </div>`);
+  scrollLog();
+
+  // Streaming assistant reply
+  streaming = true;
+  const assistantId = 'msg-' + Date.now();
+  messagesEl.insertAdjacentHTML('beforeend', `
+    <div class="msg assistant" id="${assistantId}">
+      <div class="msg-avatar">AI</div>
+      <div class="msg-bubble"><span class="cursor"></span></div>
+    </div>`);
+  scrollMessages();
+
+  const fullReply = generateMockReply(text, activeSkill.name);
+  let i = 0;
+  const bubble = document.querySelector(`#${assistantId} .msg-bubble`);
+
+  const interval = setInterval(() => {
+    if (i >= fullReply.length) {
+      clearInterval(interval);
+      bubble.querySelector('.cursor')?.remove();
+      streaming = false;
+      chatHistory.push({ role: 'assistant', content: fullReply });
+
+      // Log: LLM response
+      const now2 = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      logEl.insertAdjacentHTML('beforeend', `
+        <div class="log-entry llm">
+          <span class="log-time">${now2}</span>
+          <span class="log-type">LLM</span>
+          <span class="log-msg">回复完成 · <strong>${fullReply.length}</strong> 字符 · model: <strong>${selectedModel}</strong> · 耗时约 ${(Math.random()*1.5+0.5).toFixed(1)}s</span>
+        </div>`);
+      scrollLog();
+      return;
+    }
+    const cursor = bubble.querySelector('.cursor');
+    const chunk = fullReply.slice(i, i + 3);
+    cursor.insertAdjacentText('beforebegin', chunk);
+    i += 3;
+    scrollMessages();
+  }, 30);
+}
+
+function generateMockReply(text, skillName) {
+  const replies = {
+    "hello-world": `你好！这是 **Skills Lab** 的演示工程 👋\n\n这个工程的用途是：\n1. **学习** LLM Skills 的设计方式（参考 OpenClaw 的 SKILL.md 机制）\n2. **测试** 各类技能，包括你自己写的和从社区下载的\n3. **对比** 不同技能在同一问题上的效果\n\n你可以在 skills/ 目录下创建自己的 SKILL.md 来扩展新技能，或者从 GitHub 克隆第三方技能仓库后配置到 extra 目录中。`,
+    "code-explainer": `好的，让我来解释这段代码：\n\n**整体目的**：这是一个求数组所有元素之和的函数。\n\n**逐行分析**：\n- \`let total = 0\` — 初始化累加器为 0\n- \`for 循环\` — 遍历数组每个元素（下标 0 到 length-1）\n- \`total += arr[i]\` — 将当前元素累加到总和\n- \`return total\` — 返回最终结果\n\n**注意事项**：\n- 如果数组为空，返回 0（行为正确）\n- 如果数组包含非数字，结果会变成 NaN 或字符串拼接\n- 更简洁的写法：\`arr.reduce((sum, n) => sum + n, 0)\``,
+    "http-weather": `抱歉，这个技能当前不可用，因为缺少 WEATHER_API_KEY 环境变量。\n\n请在终端设置：\n\`export WEATHER_API_KEY=你的Key\`\n\n然后重新启动服务。`
+  };
+  const fallback = `我是 **${skillName}** 技能。\n\n你问的是：「${text.slice(0, 50)}${text.length > 50 ? '...' : ''}」\n\n（这是一个原型演示，实际响应需要配置 LLM API Key 并启动后端服务。）`;
+  return (replies[skillName] || fallback);
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function scrollMessages() {
+  const el = document.getElementById('chatMessages');
+  el.scrollTop = el.scrollHeight;
+}
+function scrollLog() {
+  const el = document.getElementById('logEntries');
+  el.scrollTop = el.scrollHeight;
+}
+
+init();
+</script>
+</body>
+</html>

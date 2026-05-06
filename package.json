@@ -1,0 +1,53 @@
+{
+  "name": "skills-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small lab project for learning and testing LLM skills/plugins with SKILL.md-based metadata, CLI and Web UI.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "npm run test:smoke && npm run build && npm run build:frontend",
+    "start": "node dist/index.js",
+    "serve": "ts-node-dev --transpile-only src/index.ts serve",
+    "dev": "concurrently --names \"API,UI\" --prefix-colors \"cyan,magenta\" \"npm run serve\" \"npm run dev:frontend\"",
+    "dev:frontend": "npm --prefix src/frontend run dev",
+    "build:frontend": "npm --prefix src/frontend run build",
+    "test:smoke": "ts-node --transpile-only src/smokeTests.ts",
+    "skills:list": "ts-node-dev --transpile-only src/index.ts list",
+    "skills:run": "ts-node-dev --transpile-only src/index.ts run"
+  },
+  "bin": {
+    "skills-lab": "dist/index.js"
+  },
+  "keywords": [
+    "llm",
+    "skills",
+    "plugin",
+    "openclaw",
+    "agent",
+    "cli",
+    "vue"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.1.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "gray-matter": "^4.0.3",
+    "multer": "^1.4.5-lts.1",
+    "node-fetch": "^3.3.2",
+    "pdf-parse": "^1.1.4"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.10.2",
+    "@types/node-fetch": "^2.6.12",
+    "concurrently": "^9.1.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.7.0"
+  }
+}

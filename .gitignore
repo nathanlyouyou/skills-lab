@@ -1,0 +1,21 @@
+.DS_Store
+
+# Dependencies
+node_modules/
+src/frontend/node_modules/
+
+# Build output
+dist/
+src/frontend/dist/
+
+# Local runtime data
+logs/
+*.log
+
+# Local config and secrets
+.env
+.env.*
+skills-lab.config.json
+
+# Editor/local metadata
+.cursor/

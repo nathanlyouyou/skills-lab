@@ -1,0 +1,13 @@
+{
+  "tools": [
+    {
+      "id": "test_llm_bridge",
+      "name": "测桥接",
+      "description": "调用 skills_runtime.llm() 请求 Lab 的 LLM，验证 Node↔Python 桥接是否正常。",
+      "script": "scripts/test_llm_bridge.py",
+      "args": ["{output_dir}", "{session_id}"],
+      "intentKeywords": ["测桥接", "桥接测试", "test bridge", "桥接"],
+      "timeout": 30000
+    }
+  ]
+}
